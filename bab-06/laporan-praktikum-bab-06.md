@@ -15,7 +15,7 @@
 
 ### Membuat folder untuk praktikum
 
-![Membuat folder untuk praktikum](assets/bab-06/1.png)
+![Membuat folder untuk praktikum](assets/1.png)
 
 **Analisis:** Membuat folder utama lab beserta 5 sub-folder (app, policy, reports, sbom, keys) sekaligus dalam satu perintah.
 
@@ -23,9 +23,9 @@
 
 ### Membuat berkas template environment variable
 
-![Membuat berkas .env.example](assets/bab-06/2.png)
+![Membuat berkas .env.example](assets/2.png)
 
-![Menyalin .env.example ke .env dan chmod 600](assets/bab-06/3.png)
+![Menyalin .env.example ke .env dan chmod 600](assets/3.png)
 
 **Analisis:** Menyalin `.env.example` menjadi `.env` sebagai file konfigurasi aktif yang digunakan Docker Compose untuk membaca variabel basis data. Setelah itu, mengatur izin file ke mode 600 (`-rw-------`) agar hanya pemilik file yang dapat membaca dan mengubah isinya.
 
@@ -33,7 +33,7 @@
 
 ### Membuat file .gitignore
 
-![Membuat file .gitignore](assets/bab-06/4.png)
+![Membuat file .gitignore](assets/4.png)
 
 **Analisis:** Mengatur `.gitignore` agar Git mengabaikan file `.env` yang berisi kredensial, seluruh file log (`*.log`), dan direktori `reports/`.
 
@@ -461,7 +461,7 @@ exit 1
 
 ### Memberi izin eksekusi dan memvalidasi file
 
-![Memberi izin eksekusi dan memvalidasi file](assets/bab-06/5.png)
+![Memberi izin eksekusi dan memvalidasi file](assets/5.png)
 
 **Analisis:** Memberikan izin eksekusi pada ketiga skrip, lalu menggunakan `bash -n` untuk memeriksa sintaks setiap skrip tanpa menjalankannya. Terakhir, `docker compose config --quiet` memvalidasi konfigurasi Docker Compose tanpa menampilkan output jika tidak ada error.
 
@@ -469,15 +469,15 @@ exit 1
 
 ### Memvalidasi konfigurasi Fluent Bit tanpa menjalankan seluruh stack compose.yaml
 
-![Memvalidasi konfigurasi Fluent Bit dengan --dry-run](assets/bab-06/6.png)
+![Memvalidasi konfigurasi Fluent Bit dengan --dry-run](assets/6.png)
 
 **Analisis:** Memvalidasi konfigurasi Fluent Bit menggunakan opsi `--dry-run` tanpa menjalankan seluruh stack. Opsi `--no-deps` mencegah Docker Compose menjalankan service dependency, sedangkan `--rm` menghapus container sementara setelah proses selesai. Output menunjukkan tes konfigurasi sukses.
 
 ### Alternatif jika image tidak mengenali --dry-run
 
-![Alternatif validasi log startup Fluent Bit bagian 1](assets/bab-06/7.png)
+![Alternatif validasi log startup Fluent Bit bagian 1](assets/7.png)
 
-![Alternatif validasi log startup Fluent Bit bagian 2](assets/bab-06/8.png)
+![Alternatif validasi log startup Fluent Bit bagian 2](assets/8.png)
 
 **Analisis:** Jika image Fluent Bit tidak mendukung opsi `--dry-run`, validasi dilakukan dengan menjalankan service `postgres-db` dan `fluent-bit`, kemudian memeriksa 100 baris log terakhir. Log startup digunakan untuk memastikan konfigurasi berhasil dimuat dan mendeteksi error pada input, output, atau koneksi ke PostgreSQL.
 
@@ -485,7 +485,7 @@ exit 1
 
 ### Menjalankan pipeline dan menghasilkan log
 
-![Menjalankan pipeline dan menghasilkan log](assets/bab-06/9.png)
+![Menjalankan pipeline dan menghasilkan log](assets/9.png)
 
 **Analisis:** Ketiga log generator (auth, api, dan worker) berhasil dijalankan dan selesai dengan status `Exited (0)`, yang menandakan proses berakhir tanpa error. Sementara itu, PostgreSQL berstatus `Up ... (healthy)` dan Fluent Bit berstatus `Up`, sehingga keduanya tetap berjalan setelah generator selesai. Output ini menunjukkan pipeline berhasil dijalankan, tetapi keberhasilan penyimpanan log ke PostgreSQL masih perlu diverifikasi melalui query SQL.
 
@@ -493,7 +493,7 @@ exit 1
 
 ### Memeriksa Monitoring Fluent Bit
 
-![Memeriksa Monitoring Fluent Bit](assets/bab-06/10.png)
+![Memeriksa Monitoring Fluent Bit](assets/10.png)
 
 **Analisis:** Endpoint health Fluent Bit merespons dengan baik, sedangkan metrics menunjukkan 60 log record telah diterima dan diproses oleh input serta diteruskan ke PostgreSQL dan stdout. Nilai `errors`, `retries`, dan `dropped_records` sebesar 0.
 
@@ -501,9 +501,9 @@ exit 1
 
 ### Memverifikasi Record PostgreSQL
 
-![Memverifikasi Record PostgreSQL bagian 1](assets/bab-06/11.png)
+![Memverifikasi Record PostgreSQL bagian 1](assets/11.png)
 
-![Memverifikasi Record PostgreSQL bagian 2](assets/bab-06/12.png)
+![Memverifikasi Record PostgreSQL bagian 2](assets/12.png)
 
 **Analisis:** Mengekspor variabel dari `.env` ke shell aktif agar kredensial dapat digunakan oleh perintah SQL tanpa perlu membuka port PostgreSQL ke publik. Hasil query menunjukkan 60 event log berhasil tersimpan, masing-masing 20 event dari `generator-api`, `generator-auth`, dan `generator-worker` dalam rentang 22 detik. Metadata container (`container_name` dan `source`) serta payload JSON yang berisi `service`, `severity`, dan detail event aplikasi juga tersimpan dalam kolom JSONB.
 
@@ -511,7 +511,7 @@ exit 1
 
 ### Pemeriksaan ringkas terhadap view
 
-![Pemeriksaan ringkas terhadap view logs.recent_logs](assets/bab-06/13.png)
+![Pemeriksaan ringkas terhadap view logs.recent_logs](assets/13.png)
 
 **Analisis:** Perintah `TABLE logs.recent_logs;` digunakan sebagai cara singkat untuk menampilkan seluruh kolom dari view `logs.recent_logs`. Hasilnya menampilkan log terbaru dalam bentuk tabel, termasuk timestamp, tag container, sumber log (stdout), dan cuplikan pesan beserta tingkat severity seperti `ERROR`, `WARN`, dan `INFO`. Data diurutkan dari waktu terbaru ke terlama (`time DESC`).
 
@@ -519,19 +519,19 @@ exit 1
 
 ### Menguji Buffering dan Pemulihan
 
-![Menguji Buffering dan Pemulihan](assets/bab-06/14.png)
+![Menguji Buffering dan Pemulihan](assets/14.png)
 
 **Analisis:** Pengujian failover diawali dengan mencatat jumlah awal log di basis data sebanyak 60 entri, kemudian container `bab-6-postgres-db-1` dihentikan paksa (Stopped). Selama database mati, ketiga generator (api, auth, worker) dijalankan untuk beroperasi dan mengirimkan log selama 25 detik. Fluent Bit terbukti berhasil menahan seluruh lonjakan event baru ke dalam antrean filesystem buffer (`flb-storage`) tanpa mengalami crash. Begitu container database dinyalakan kembali hingga berstatus Healthy, Fluent Bit langsung menguras antrean backlog ke PostgreSQL, menghasilkan status `[PASS]` dengan penambahan tepat 60 record baru (total menjadi 120) yang membuktikan integritas data tetap terjaga tanpa ada log yang hilang selama database offline, seperti di screenshot di bawah ini:
 
-![Log buffering Fluent Bit saat database offline](assets/bab-06/15.png)
+![Log buffering Fluent Bit saat database offline](assets/15.png)
 
 Menggunakan dua Docker volume, yaitu `bab-6_pg-data` untuk menyimpan data PostgreSQL dan `bab-6_flb-storage` untuk menyimpan antrean filesystem buffer Fluent Bit. Volume `bab-6_flb-storage` menjaga data buffer tetap tersimpan di disk ketika PostgreSQL mati atau container Fluent Bit mengalami restart, sehingga log yang belum terkirim dapat diproses kembali setelah service pulih.
 
-![Memeriksa Docker compose volumes](assets/bab-06/16.png)
+![Memeriksa Docker compose volumes](assets/16.png)
 
 ### Memverifikasi tipe data
 
-![Memverifikasi tipe data JSONB](assets/bab-06/17.png)
+![Memverifikasi tipe data JSONB](assets/17.png)
 
 **Analisis:** Hasil query menunjukkan bahwa kolom `data` bertipe `jsonb` dengan total 120 record tersimpan di PostgreSQL. Hasil ini membuktikan bahwa struktur data log sesuai konfigurasi dan record berhasil tersimpan.
 
@@ -539,7 +539,7 @@ Menggunakan dua Docker volume, yaitu `bab-6_pg-data` untuk menyimpan data Postgr
 
 ### Cleanup
 
-![Cleanup container dan volume](assets/bab-06/18.png)
+![Cleanup container dan volume](assets/18.png)
 
 **Analisis:** Perintah `docker compose down --remove-orphans` menghentikan dan menghapus container serta network yang dibuat oleh Compose tanpa menghapus volume, sehingga data log tetap tersimpan. Sementara itu, opsi `--volumes` turut menghapus volume database dan backlog Fluent Bit, sehingga seluruh data praktikum yang tersimpan di dalamnya akan hilang.
 
@@ -551,23 +551,23 @@ Menggunakan dua Docker volume, yaitu `bab-6_pg-data` untuk menyimpan data Postgr
 
 Menambahkan field `request_id` pada generator di `compose.yaml`:
 
-![Menambahkan request_id pada generator-api](assets/bab-06/19.png)
+![Menambahkan request_id pada generator-api](assets/19.png)
 
-![Menambahkan request_id pada generator-auth](assets/bab-06/20.png)
+![Menambahkan request_id pada generator-auth](assets/20.png)
 
-![Menambahkan request_id pada generator-worker](assets/bab-06/21.png)
+![Menambahkan request_id pada generator-worker](assets/21.png)
 
 **Analisis:** Konfigurasi `printf` pada ketiga container diubah dengan menyisipkan pasangan key-value `"request_id":"req-%s"`.
 
 Membuat ulang container:
 
-![Membuat ulang container generator](assets/bab-06/22.png)
+![Membuat ulang container generator](assets/22.png)
 
 **Analisis:** Perintah `--force-recreate` menghancurkan dan membuat ulang ketiga container generator menggunakan konfigurasi baru.
 
 Menjalankan query penelusuran transaksi lintas service:
 
-![Menjalankan query penelusuran transaksi lintas service](assets/bab-06/23.png)
+![Menjalankan query penelusuran transaksi lintas service](assets/23.png)
 
 **Analisis:** Hasil query membuktikan bahwa satu siklus transaksi dengan identifier `req-5` berhasil tercatat dan ditelusuri secara berurutan pada 3 container berbeda.
 
@@ -577,13 +577,13 @@ Menjalankan query penelusuran transaksi lintas service:
 
 Menambahkan filter di config fluent bit:
 
-![Menambahkan filter parser di fluent-bit.conf](assets/bab-06/24.png)
+![Menambahkan filter parser di fluent-bit.conf](assets/24.png)
 
 **Analisis:** Konfigurasi `Key_Name log` digunakan untuk mengambil isi dari field `log` sebagai data yang akan diproses, sedangkan `Parser json` menentukan parser JSON bawaan Fluent Bit untuk membaca log berformat JSON. Opsi `Reserve_Data On` berperan penting dalam pengujian negatif karena mempertahankan data asli ketika isi log bukan JSON yang valid, sehingga data tersebut tidak langsung dibuang (drop) dan tetap dapat diperiksa lebih lanjut.
 
 Pengujian Positif (JSON Valid) dan Pengujian Negatif (Non-JSON):
 
-![Pengujian Positif JSON Valid dan Pengujian Negatif Non-JSON](assets/bab-06/25.png)
+![Pengujian Positif JSON Valid dan Pengujian Negatif Non-JSON](assets/25.png)
 
 **Analisis:** Pada pengujian positif (`docker.test-positive`), pipeline berhasil mengekstrak nilai `payment` ke `parsed_service` dan `50000` ke `parsed_amount`. Pada pengujian negatif (`docker.test-negative`), sistem terbukti fault-tolerant; pesan galat teks biasa tetap tersimpan di database pada field `raw_log` tanpa menyebabkan kegagalan ingest pada Fluent Bit.
 
@@ -593,13 +593,13 @@ Pengujian Positif (JSON Valid) dan Pengujian Negatif (Non-JSON):
 
 Memodifikasi `fluent-bit.conf` untuk Parsing dan Redaction Token:
 
-![Memodifikasi fluent-bit.conf untuk Parsing dan Redaction Token](assets/bab-06/26.png)
+![Memodifikasi fluent-bit.conf untuk Parsing dan Redaction Token](assets/26.png)
 
 **Analisis:** Pada konfigurasi `fluent-bit.conf`, direktif `Parsers_File /fluent-bit/etc/parsers.conf` ditambahkan ke dalam blok `[SERVICE]` untuk memuat parser bawaan Fluent Bit. Hal ini diperlukan karena definisi parser tidak dapat ditulis langsung di berkas konfigurasi utama. Selanjutnya, filter `parser` dengan pengaturan `Parser json` dan `Reserve_Data On` digunakan untuk mengubah string JSON pada field `log` menjadi atribut yang dapat diproses secara terpisah. Pengaturan ini juga memastikan pesan teks yang bukan JSON tetap dipertahankan ketika proses parsing gagal. Setelah itu, filter `modify` dengan kondisi `Key_Exists token` memeriksa keberadaan atribut `token` dan mengganti nilainya menjadi `[REDACTED]` jika ditemukan. Proses penyamaran ini dilakukan sebelum log dikirim ke output PostgreSQL, sehingga nilai kredensial sensitif tidak diteruskan dalam bentuk aslinya.
 
 Menguji injeksi canary token dan memverifikasi redaction di database:
 
-![Menguji injeksi canary token dan memverifikasi redaction di database](assets/bab-06/27.png)
+![Menguji injeksi canary token dan memverifikasi redaction di database](assets/27.png)
 
 **Analisis:** Pengujian dilakukan dengan menjalankan container sementara yang mengirimkan log berformat JSON berisi token rahasia sintetis `CANARY-SECRET-KEY-99999` menggunakan Docker logging driver fluentd. Berdasarkan hasil query di PostgreSQL, field `service` berhasil diparse menjadi `auth`, sedangkan nilai token berhasil disamarkan menjadi `[REDACTED]` pada kolom `masked_token`. Selain itu, hasil evaluasi ekspresi `leaked_to_db` menunjukkan nilai `false` (`f`), yang berarti token rahasia tersebut tidak ditemukan tersimpan di database.
 
@@ -607,7 +607,7 @@ Menguji injeksi canary token dan memverifikasi redaction di database:
 
 ### 4. Bandingkan jumlah event yang dihasilkan, diterima input Fluent Bit, dan tersimpan di PostgreSQL. Jelaskan setiap selisih berdasarkan evidence.
 
-![Perbandingan jumlah event PostgreSQL dan metrik Fluent Bit](assets/bab-06/28.png)
+![Perbandingan jumlah event PostgreSQL dan metrik Fluent Bit](assets/28.png)
 
 **Analisis:** Berdasarkan hasil pemeriksaan, database PostgreSQL menyimpan total 65 record, yang terdiri dari 60 log generator utama dan 5 log pengujian manual. Sementara itu, metrik Fluent Bit menunjukkan nilai `records: 1` pada input forward, output pgsql, dan output stdout. Hal ini menunjukkan bahwa satu record yang tercatat pada input diteruskan ke kedua output tersebut. Perbedaan jumlah record antara PostgreSQL dan metrik Fluent Bit terjadi karena keduanya mencatat informasi yang berbeda. PostgreSQL menyimpan log secara persisten menggunakan Docker named volume, sedangkan metrik Fluent Bit mencatat aktivitas pemrosesan sejak collector berjalan. Jika container direstart, nilai metrik dapat kembali ke awal. Oleh karena itu, angka 1 tidak dapat langsung dibandingkan dengan total 65 baris di database, dikarenakan direstart pada latihan mandiri di atas.
 
@@ -646,13 +646,13 @@ done
 
 Memberikan izin eksekusi dan menjadwalkan otomasi via crontab:
 
-![Memberikan izin eksekusi dan menjadwalkan otomasi via crontab](assets/bab-06/29.png)
+![Memberikan izin eksekusi dan menjadwalkan otomasi via crontab](assets/29.png)
 
 **Analisis:** Perintah `chmod +x` digunakan untuk memberikan izin eksekusi pada script agar dapat dijalankan langsung oleh sistem operasi. Selanjutnya, script didaftarkan melalui crontab agar proses pembersihan log berjalan secara otomatis tanpa perlu dijalankan secara manual oleh administrator. Jadwal menggunakan ekspresi `0 2 * * *`, yang berarti script dijalankan setiap hari pada pukul 02.00. Seluruh keluaran proses diarahkan ke berkas `retention.log` agar aktivitas pembersihan dapat diperiksa kembali sebagai bagian dari audit operasional.
 
 Pengujian:
 
-![Pengujian retensi data dummy kadaluarsa](assets/bab-06/30.png)
+![Pengujian retensi data dummy kadaluarsa](assets/30.png)
 
 **Analisis:** Pengujian berhasil dimana data dummy kadaluarsa terhapus.
 

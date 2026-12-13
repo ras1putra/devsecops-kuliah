@@ -22,7 +22,7 @@ cd ~/docker-lab/bab-7
 ls -la
 ```
 
-![Langkah 1 - Membuat Folder Praktikum Bab 7](assets/bab-07/1.png)
+![Langkah 1 - Membuat Folder Praktikum Bab 7](assets/1.png)
 
 **Analisis:** Membuat folder utama praktikum `bab-7` beserta sub-folder untuk menyimpan konfigurasi Prometheus (`rules` dan `tests`), provisioning Grafana (`datasources` dan `dashboards`), `scripts`, serta `reports` sekaligus dalam satu perintah.
 
@@ -44,9 +44,9 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-![Langkah 2a - Berkas .env.example](assets/bab-07/2.png)
+![Langkah 2a - Berkas .env.example](assets/2.png)
 
-![Langkah 2b - Menyalin dan Mengunci Izin .env](assets/bab-07/3.png)
+![Langkah 2b - Menyalin dan Mengunci Izin .env](assets/3.png)
 
 **Analisis:** Menyusun parameter akun admin Grafana serta akun pembaca database log Bab 6 pada file `.env.example`, kemudian menyalinnya menjadi `.env` aktif dan mengatur izin file ke mode `600` (`-rw-------`) agar hanya pemilik file yang dapat membaca dan mengubah isinya.
 
@@ -62,7 +62,7 @@ reports/*
 *.log
 ```
 
-![Langkah 3 - Membuat File .gitignore](assets/bab-07/4.png)
+![Langkah 3 - Membuat File .gitignore](assets/4.png)
 
 **Analisis:** Mengatur `.gitignore` agar Git mengabaikan file `.env` yang berisi kredensial, seluruh isi direktori `reports/` kecuali file placeholder `.gitkeep`, serta file log (`*.log`).
 
@@ -395,7 +395,7 @@ datasources:
       timescaledb: false
 ```
 
-![Langkah 9 - Konfigurasi provider.yml Grafana](assets/bab-07/5.png)
+![Langkah 9 - Konfigurasi provider.yml Grafana](assets/5.png)
 
 ```json
 {
@@ -712,11 +712,11 @@ docker compose run --rm --no-deps --entrypoint /bin/promtool prometheus check co
 docker compose run --rm --no-deps --entrypoint /bin/promtool prometheus test rules /etc/prometheus/tests/rules.test.yml
 ```
 
-![Langkah 11a - Validasi Sintaks Bash dan Docker Compose](assets/bab-07/6.png)
+![Langkah 11a - Validasi Sintaks Bash dan Docker Compose](assets/6.png)
 
-![Langkah 11b - Validasi Format JSON Dashboard Grafana](assets/bab-07/7.png)
+![Langkah 11b - Validasi Format JSON Dashboard Grafana](assets/7.png)
 
-![Langkah 11c - Validasi promtool check config dan test rules](assets/bab-07/8.png)
+![Langkah 11c - Validasi promtool check config dan test rules](assets/8.png)
 
 **Analisis:** Memberikan izin eksekusi pada skrip shell, memeriksa sintaks Bash dan konfigurasi Docker Compose, serta memvalidasi format JSON dashboard tanpa error. Selanjutnya, pemeriksaan `promtool check config` dan `promtool test rules` mengonfirmasi 2 file rule (masing-masing 5 rules) dan unit test alert `TargetDown` lulus dengan status `SUCCESS`.
 
@@ -732,9 +732,9 @@ docker compose ps
 ./scripts/verify-stack.sh
 ```
 
-![Langkah 12a - Menjalankan Stack Monitoring Bab 7](assets/bab-07/9.png)
+![Langkah 12a - Menjalankan Stack Monitoring Bab 7](assets/9.png)
 
-![Langkah 12b - Dashboard Grafana Bab 7 Resource Monitoring](assets/bab-07/9.1.png)
+![Langkah 12b - Dashboard Grafana Bab 7 Resource Monitoring](assets/9.1.png)
 
 **Analisis:** Menjalankan seluruh service monitoring secara detached menggunakan `docker compose up -d`. Saat skrip `verify-stack.sh` langsung dijalankan beberapa detik setelah container hidup, Prometheus masih menunggu siklus scrape pertama selesai sehingga baru 2 target yang tercatat `up`. Setelah melewati satu siklus scrape (15 detik), dashboard Grafana **Bab 7 — Resource Monitoring** berhasil menampilkan **Jumlah Target Up** bernilai `3` beserta grafik utilisasi CPU host, memori host, dan top 5 container.
 
@@ -748,15 +748,15 @@ Menjalankan lima ekspresi PromQL dasar melalui antarmuka **Prometheus Graph**:
 4. `topk(5, container:cpu_usage_cores:rate1m)`
 5. `topk(5, container:memory_working_set_bytes:sum)`
 
-![Langkah 13a - Query PromQL up](assets/bab-07/10.png)
+![Langkah 13a - Query PromQL up](assets/10.png)
 
-![Langkah 13b - Query Utilisasi CPU Host](assets/bab-07/11.png)
+![Langkah 13b - Query Utilisasi CPU Host](assets/11.png)
 
-![Langkah 13c - Query Utilisasi Memori Host](assets/bab-07/12.png)
+![Langkah 13c - Query Utilisasi Memori Host](assets/12.png)
 
-![Langkah 13d - Query Top 5 CPU Container](assets/bab-07/13.png)
+![Langkah 13d - Query Top 5 CPU Container](assets/13.png)
 
-![Langkah 13e - Query Top 5 Working Set Memory Container](assets/bab-07/14.png)
+![Langkah 13e - Query Top 5 Working Set Memory Container](assets/14.png)
 
 **Analisis:** Mengeksekusi lima query PromQL dasar pada antarmuka Prometheus Graph. Query `up` membuktikan ketiga target (`prometheus`, `node-exporter`, dan `cadvisor`) bernilai `1`. Query recording rule menampilkan utilisasi CPU host (~36.5%), utilisasi memori host (~14.5%), pemakaian CPU container tertinggi oleh `cadvisor`, serta penggunaan working set memory per container.
 
@@ -771,13 +771,13 @@ docker compose --profile load stop load-generator
 docker compose --profile load rm -f load-generator
 ```
 
-![Langkah 14a - Menjalankan Container load-generator](assets/bab-07/15.png)
+![Langkah 14a - Menjalankan Container load-generator](assets/15.png)
 
-![Langkah 14b - Grafik Pemakaian CPU load-generator Tertahan di 0.50 Core](assets/bab-07/16.png)
+![Langkah 14b - Grafik Pemakaian CPU load-generator Tertahan di 0.50 Core](assets/16.png)
 
-![Langkah 14c - Alert ContainerHighCPU Aktif pada Grafik ALERTS](assets/bab-07/17.png)
+![Langkah 14c - Alert ContainerHighCPU Aktif pada Grafik ALERTS](assets/17.png)
 
-![Langkah 14d - Menghentikan dan Menghapus load-generator](assets/bab-07/18.png)
+![Langkah 14d - Menghentikan dan Menghapus load-generator](assets/18.png)
 
 **Analisis:** Menjalankan container `load-generator` pada profile `load` yang dibatasi `cpus: 0.50`. Grafik `container:cpu_usage_cores:rate1m` menunjukkan pemakaian CPU container naik dan tertahan di sekitar `0.504` core sesuai batas limit yang diberikan. Karena pemakaian tersebut melebihi threshold `0.30` core selama lebih dari 1 menit, alert `ContainerHighCPU` terbukti aktif pada grafik `ALERTS`. Setelah pengujian selesai, container `load-generator` dihentikan dan dihapus.
 
@@ -791,13 +791,13 @@ docker compose stop node-exporter
 docker compose start node-exporter
 ```
 
-![Langkah 15a - Menghentikan Container node-exporter](assets/bab-07/19.png)
+![Langkah 15a - Menghentikan Container node-exporter](assets/19.png)
 
-![Langkah 15b - Metrik up node-exporter Turun Menjadi 0](assets/bab-07/20.png)
+![Langkah 15b - Metrik up node-exporter Turun Menjadi 0](assets/20.png)
 
-![Langkah 15c - Alert TargetDown Berstatus Firing](assets/bab-07/21.png)
+![Langkah 15c - Alert TargetDown Berstatus Firing](assets/21.png)
 
-![Langkah 15d - Menyalakan Kembali Container node-exporter](assets/bab-07/22.png)
+![Langkah 15d - Menyalakan Kembali Container node-exporter](assets/22.png)
 
 **Analisis:** Menghentikan container `node-exporter` untuk menyimulasikan kegagalan exporter host. Nilai metrik `up{job="node-exporter"}` turun dari `1` menjadi `0`, dan setelah melewati durasi `for: 1m`, alert `TargetDown` berubah status menjadi `firing` (bernilai `1`). Selanjutnya, container `node-exporter` dijalankan kembali hingga target pulih.
 
@@ -810,9 +810,9 @@ Menjalankan stack Bab 6, mengeksekusi `./scripts/connect-bab6.sh`, serta menjala
 ./scripts/connect-bab6.sh
 ```
 
-![Langkah 16a - Eksekusi connect-bab6.sh Menghubungkan PostgreSQL Bab 6](assets/bab-07/23.png)
+![Langkah 16a - Eksekusi connect-bab6.sh Menghubungkan PostgreSQL Bab 6](assets/23.png)
 
-![Langkah 16b - Query Log Container Bab 6 pada Grafana Explore](assets/bab-07/24.png)
+![Langkah 16b - Query Log Container Bab 6 pada Grafana Explore](assets/24.png)
 
 **Analisis:** Menjalankan stack Bab 6 kemudian mengeksekusi skrip `connect-bab6.sh` dari direktori Bab 7. Skrip menghubungkan container `postgres-db` ke jaringan `bab7-monitoring-net` dengan alias `postgres-db` serta membuat akun khusus read-only `grafana_reader`. Pada menu Grafana Explore, query SQL terhadap tabel `logs.fluentbit` berhasil menampilkan daftar log container Bab 6 secara langsung.
 
@@ -834,9 +834,9 @@ docker compose --profile load down --volumes --remove-orphans
 
 ### 1. Hitung estimasi penggunaan CPU host tanpa recording rule, lalu bandingkan hasil dan biaya query dengan recording rule.
 
-![Latihan Mandiri 1a - Evaluasi Raw PromQL CPU Host](assets/bab-07/lm1.png)
+![Latihan Mandiri 1a - Evaluasi Raw PromQL CPU Host](assets/lm1.png)
 
-![Latihan Mandiri 1b - Evaluasi Recording Rule CPU Host](assets/bab-07/lm1.2.png)
+![Latihan Mandiri 1b - Evaluasi Recording Rule CPU Host](assets/lm1.2.png)
 
 **Analisis:** Evaluasi raw PromQL `(1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) * 100` dan recording rule `instance:node_cpu_utilisation:ratio_rate5m * 100` menghasilkan nilai utilisasi CPU yang sama persis yaitu `10.9277%`. Dari sisi biaya komputasi, query mentah mengharuskan Prometheus menghitung fungsi `rate()` dan agregasi rata-rata seluruh core CPU setiap kali panel dimuat, sedangkan recording rule telah menyimpan hasil pra-komputasi setiap 15 detik sehingga query dashboard hanya membaca satu deret waktu (*time series*) siap pakai.
 
@@ -885,7 +885,7 @@ echo "================================================================="
 echo "[PASS] Pengujian scrape interval selesai dan dikembalikan ke 15s."
 ```
 
-![Latihan Mandiri 2 - Hasil Pengujian Scrape Interval 5s dan 30s](assets/bab-07/lm2.png)
+![Latihan Mandiri 2 - Hasil Pengujian Scrape Interval 5s dan 30s](assets/lm2.png)
 
 **Analisis:** Pengujian menggunakan skrip `test-scrape-interval.sh` menunjukkan bahwa interval 5 detik menghasilkan 12 sampel/menit per series dengan resolusi sangat tinggi untuk menangkap lonjakan singkat (`< 10 detik`), namun meningkatkan beban penyimpanan TSDB dan I/O secara signifikan. Sebaliknya, interval 30 detik hanya menghasilkan 2 sampel/menit per series yang menghemat disk hingga 6 kali lipat dibanding interval 5 detik, tetapi berisiko melewatkan *micro-spike* singkat di antara dua waktu scrape. Interval 15 detik (4 sampel/menit) menjadi titik seimbang untuk laboratorium.
 
@@ -893,11 +893,11 @@ echo "[PASS] Pengujian scrape interval selesai dan dikembalikan ke 15s."
 
 ### 3. Buat alert filesystem tersisa di bawah 10 persen dan unit test menggunakan `promtool`.
 
-![Latihan Mandiri 3a - Penambahan Rule Alert HostFilesystemLowFreeSpace](assets/bab-07/lm3.png)
+![Latihan Mandiri 3a - Penambahan Rule Alert HostFilesystemLowFreeSpace](assets/lm3.png)
 
-![Latihan Mandiri 3b - Skenario Unit Test pada rules.test.yml](assets/bab-07/lm3.2.png)
+![Latihan Mandiri 3b - Skenario Unit Test pada rules.test.yml](assets/lm3.2.png)
 
-![Latihan Mandiri 3c - Validasi promtool test rules SUCCESS](assets/bab-07/lm3.3.png)
+![Latihan Mandiri 3c - Validasi promtool test rules SUCCESS](assets/lm3.3.png)
 
 **Analisis:** Menambahkan rule alert `HostFilesystemLowFreeSpace` pada `alert-rules.yml` yang memicu peringatan apabila rasio ruang kosong filesystem berada di bawah `0.10` (10%) selama 1 menit. Pada `rules.test.yml`, ditambahkan skenario uji dengan kapasitas filesystem 100 GB dan ruang kosong menurun ke 8 GB (8%), yang terbukti berhasil memicu alert dan lulus validasi `promtool test rules` dengan status `SUCCESS`.
 
@@ -905,7 +905,7 @@ echo "[PASS] Pengujian scrape interval selesai dan dikembalikan ke 15s."
 
 ### 4. Identifikasi label cAdvisor dengan cardinality tertinggi. Jelaskan label mana yang layak dipertahankan atau dipindahkan ke log.
 
-![Latihan Mandiri 4 - Tabel Top 10 Label Names with Value Count pada TSDB Status](assets/bab-07/lm4.png)
+![Latihan Mandiri 4 - Tabel Top 10 Label Names with Value Count pada TSDB Status](assets/lm4.png)
 
 **Analisis:** Berdasarkan halaman TSDB Status pada tabel *Top 10 label names with value count*, selain label sistem `__name__` (695) dan bucket histogram `le` (88), label dengan kardinalitas tertinggi dari cAdvisor dan exporter adalah `id` (62 nilai unik path cgroup), `device` (59), `name` (21), serta `container_label_com_docker_compose_config_hash` (12). Label berorientasi layanan seperti `name` dan `container_label_com_docker_compose_service` layak dipertahankan untuk agregasi metrik, sedangkan label yang berubah setiap container dibuat ulang seperti `config_hash` atau ID spesifik sebaiknya di-drop dari Prometheus dan cukup dicatat pada log.
 
@@ -913,7 +913,7 @@ echo "[PASS] Pengujian scrape interval selesai dan dikembalikan ke 15s."
 
 ### 5. Tambahkan panel network receive/transmit menggunakan `rate(node_network_receive_bytes_total[5m])` dan `rate(node_network_transmit_bytes_total[5m])`.
 
-![Latihan Mandiri 5 - Panel Network Traffic Host pada Dashboard Grafana](assets/bab-07/lm5.png)
+![Latihan Mandiri 5 - Panel Network Traffic Host pada Dashboard Grafana](assets/lm5.png)
 
 **Analisis:** Menambahkan panel **Network Traffic Host (Bytes/sec)** pada dashboard Grafana dengan dua query PromQL untuk menghitung laju trafik jaringan masuk (*Receive*) dan keluar (*Transmit*) selama jendela 5 menit. Grafik time series menampilkan laju trafik pada interface utama `eth0` dalam satuan bytes per detik.
 
@@ -921,7 +921,7 @@ echo "[PASS] Pengujian scrape interval selesai dan dikembalikan ke 15s."
 
 ### 6. Hubungkan kenaikan CPU container dengan log Bab 6 pada rentang waktu yang sama dan jelaskan apakah korelasi tersebut cukup untuk menyatakan sebab-akibat.
 
-![Latihan Mandiri 6 - Split View Korelasi Log PostgreSQL Bab 6 dan Grafik CPU Prometheus Bab 7](assets/bab-07/lm6.png)
+![Latihan Mandiri 6 - Split View Korelasi Log PostgreSQL Bab 6 dan Grafik CPU Prometheus Bab 7](assets/lm6.png)
 
 **Analisis:** Tampilan *split view* pada Grafana Explore menyandingkan log aplikasi dari PostgreSQL Bab 6 di sisi kiri dengan grafik Top 5 CPU Container dari Prometheus Bab 7 di sisi kanan pada rentang waktu yang sama. Kemunculan log aktivitas generator bertepatan dengan lonjakan CPU container, namun korelasi waktu (*temporal correlation*) saja belum cukup untuk menyimpulkan hubungan sebab-akibat (*kausalitas*) secara mutlak tanpa bukti penelusuran tambahan seperti `request_id`, profil proses, atau uji isolasi workload.
 

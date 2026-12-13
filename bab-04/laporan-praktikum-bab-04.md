@@ -47,7 +47,7 @@ Secara default, proses di dalam container berjalan sebagai `root` (UID 0), yang 
 ### 2.5 Peta Konsep Arsitektur dan Landasan Teori
 Peta konsep berikut memetakan hierarki landasan teori web server dalam container, mencakup karakteristik pondasi (keunggulan, baseline image, kustomisasi), peran reverse proxy (boundary pemisah dan pola penggunaan), manajemen sertifikat TLS (lab vs produksi), serta perbandingan arsitektural antara Apache httpd dan Nginx:
 
-![Peta Konsep Web Server dalam Container](assets/bab-04/peta-konsep.png)
+![Peta Konsep Web Server dalam Container](assets/peta-konsep.png)
 
 ---
 
@@ -74,7 +74,7 @@ Peta konsep berikut memetakan hierarki landasan teori web server dalam container
 
 Langkah awal adalah membuat direktori kerja `~/docker-lab/bab-4` beserta sub-direktori untuk situs Apache, konfigurasi Nginx, sertifikat TLS, log bind mount, dan kode aplikasi Flask:
 
-![Persiapan direktori kerja Bab 4](assets/bab-04/1.png)
+![Persiapan direktori kerja Bab 4](assets/1.png)
 
 Sub-direktori `apache`, `app`, `certs`, `logs`, dan `nginx` berhasil dibuat secara terstruktur untuk mengisolasi setiap komponen konfigurasi.
 
@@ -84,7 +84,7 @@ Sub-direktori `apache`, `app`, `certs`, `logs`, dan `nginx` berhasil dibuat seca
 
 Sertifikat *self-signed* X.509 dibuat menggunakan OpenSSL dengan kunci RSA 2048-bit, masa berlaku 365 hari, dan ekstensi *Subject Alternative Name* (SAN) untuk memvalidasi hostname `localhost` dan IP `127.0.0.1`. Selanjutnya, hak akses file diperketat (`chmod 600` untuk private key dan `chmod 644` untuk sertifikat publik):
 
-![Pembuatan sertifikat TLS self-signed dan pengamanan permission key](assets/bab-04/2.png)
+![Pembuatan sertifikat TLS self-signed dan pengamanan permission key](assets/2.png)
 
 Kunci privat `lab.key` dan sertifikat `lab.crt` berhasil di-generate. Hak akses `600` menjamin hanya user pemilik proses yang dapat membaca *private key*.
 
@@ -97,7 +97,7 @@ File `compose.yaml` mendefinisikan tiga service terintegrasi dalam bridge networ
 - `apache-web`: Origin server HTTPD yang menyajikan file HTML via bind mount `:ro` tanpa mempublikasikan port ke host.
 - `flask-app`: Backend API berbasis Python/Gunicorn yang dilengkapi *healthcheck* otomatis pada endpoint `/health`. Service `proxy` menunggu `flask-app` mencapai kondisi `service_healthy`.
 
-![Konfigurasi compose.yaml multi-service dan healthcheck](assets/bab-04/3.png)
+![Konfigurasi compose.yaml multi-service dan healthcheck](assets/3.png)
 
 ---
 
@@ -105,7 +105,7 @@ File `compose.yaml` mendefinisikan tiga service terintegrasi dalam bridge networ
 
 Konfigurasi Nginx membagi upstream menjadi `apache_backend` dan `flask_backend`. Blok server HTTP port 80 melakukan redirect 301 ke HTTPS port 8443. Blok server HTTPS mengaktifkan SSL dengan sertifikat yang telah dibuat, membatasi protokol ke `TLSv1.2 TLSv1.3`, menyematkan security response headers (`nosniff`, `DENY`, `no-referrer`), serta meneruskan request ke backend dengan header proxy forward (`Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`):
 
-![Konfigurasi Nginx reverse proxy, redirect HTTPS, dan security headers](assets/bab-04/4.png)
+![Konfigurasi Nginx reverse proxy, redirect HTTPS, dan security headers](assets/4.png)
 
 ---
 
@@ -113,7 +113,7 @@ Konfigurasi Nginx membagi upstream menjadi `apache_backend` dan `flask_backend`.
 
 File statis HTML untuk origin Apache serta dependensi dan kode REST API Flask dibuat. Endpoint Flask `/` mengembalikan status JSON dan mencatat protokol yang diteruskan (`X-Forwarded-Proto`), sedangkan `/health` bertindak sebagai target *probe healthcheck*:
 
-![Penulisan index.html Apache, requirements.txt, dan app.py Flask](assets/bab-04/5.png)
+![Penulisan index.html Apache, requirements.txt, dan app.py Flask](assets/5.png)
 
 ---
 
@@ -121,7 +121,7 @@ File statis HTML untuk origin Apache serta dependensi dan kode REST API Flask di
 
 Dockerfile dibuat menggunakan base image minimal `python:3.12-slim`. Untuk memenuhi prinsip keamanan *least privilege*, user sistem non-root dibuat dengan UID 10001 (`appuser`), dan proses server produksi Gunicorn dijalankan langsung di bawah user tersebut:
 
-![Dockerfile Flask dengan implementasi non-root appuser](assets/bab-04/6.png)
+![Dockerfile Flask dengan implementasi non-root appuser](assets/6.png)
 
 ---
 
@@ -129,7 +129,7 @@ Dockerfile dibuat menggunakan base image minimal `python:3.12-slim`. Untuk memen
 
 Validasi integritas dilakukan dengan memeriksa seluruh berkas yang telah dibuat serta memastikan file `compose.yaml` valid secara deklaratif:
 
-![Validasi struktur file proyek dan service Compose](assets/bab-04/7.png)
+![Validasi struktur file proyek dan service Compose](assets/7.png)
 
 Pemeriksaan `find` menunjukkan seluruh file kunci berada pada lokasi yang tepat. Perintah `docker compose config --services` mengonfirmasi registrasi ketiga service: `apache-web`, `flask-app`, dan `proxy`.
 
@@ -139,7 +139,7 @@ Pemeriksaan `find` menunjukkan seluruh file kunci berada pada lokasi yang tepat.
 
 Seluruh stack di-build dan dijalankan di latar belakang (*detached mode*). Compose mengunduh image `httpd:2.4-alpine`, mem-build image lokal `bab-4-flask-app`, membuat network bridge `bab-4_web-net`, serta memulai container dengan urutan yang tepat:
 
-![Eksekusi docker compose up build dan verifikasi status ps](assets/bab-04/8.png)
+![Eksekusi docker compose up build dan verifikasi status ps](assets/8.png)
 
 Hasil output memvalidasi:
 - Container `bab-4-flask-app-1` mencapai status **`Up (healthy)`** setelah uji endpoint `/health` berhasil.
@@ -152,7 +152,7 @@ Hasil output memvalidasi:
 
 Pengujian dilakukan menggunakan utilitas `curl` terhadap skenario HTTP redirect, HTTPS Apache, Flask API, dan endpoint healthcheck:
 
-![Pengujian curl HTTP redirect 301, HTTPS Apache, dan Flask API JSON](assets/bab-04/9.png)
+![Pengujian curl HTTP redirect 301, HTTPS Apache, dan Flask API JSON](assets/9.png)
 
 Hasil verifikasi:
 1. Port 8080 mengembalikan header `HTTP/1.1 301 Moved Permanently` dengan header `Location: https://localhost:8443/`.
@@ -168,7 +168,7 @@ Hasil verifikasi:
 
 Validasi koneksi SSL/TLS dilakukan secara mendalam menggunakan utilitas `openssl s_client`:
 
-![Verifikasi negosiasi protokol TLSv1.3 dan cipher suite](assets/bab-04/10.png)
+![Verifikasi negosiasi protokol TLSv1.3 dan cipher suite](assets/10.png)
 
 Rincian hasil handshake:
 - **Protocol version**: `TLSv1.3` (protokol keamanan transport generasi terbaru).
@@ -183,7 +183,7 @@ Rincian hasil handshake:
 
 Untuk membuktikan bahwa backend terlindungi dan komunikasi internal berjalan normal, perintah `wget` dieksekusi dari dalam container `proxy` menuju container backend menggunakan nama service Compose:
 
-![Pemeriksaan reachability internal dari proxy ke backend service](assets/bab-04/11.png)
+![Pemeriksaan reachability internal dari proxy ke backend service](assets/11.png)
 
 Container `proxy` berhasil melakukan *service discovery* dan mengambil konten dari `http://apache-web/` serta `http://flask-app:5000/health`. Karena `apache-web` dan `flask-app` tidak memiliki published port pada host, tidak ada pihak luar yang dapat mengakses backend secara langsung tanpa melewati filter dan inspeksi proxy Nginx.
 
@@ -193,7 +193,7 @@ Container `proxy` berhasil melakukan *service discovery* dan mengambil konten da
 
 Pemeriksaan log dilakukan langsung dari direktori host hasil bind mount `./logs/nginx` serta log container Gunicorn:
 
-![Inspeksi access log Nginx, error log, dan log runtime Flask Gunicorn](assets/bab-04/12.png)
+![Inspeksi access log Nginx, error log, dan log runtime Flask Gunicorn](assets/12.png)
 
 Analisis log:
 1. `access.log` mencatat keempat transaksi request sebelumnya secara kronologis:
@@ -327,7 +327,7 @@ Menyimpan private key melalui bind mount memiliki sejumlah risiko keamanan dan o
   - **Nginx (Model Event-Driven Asynchronous)**:  
     Nginx hanya menjalankan sejumlah kecil *worker processes* (biasanya disesuaikan dengan jumlah core CPU fisik). Masing-masing worker mengeksekusi sebuah *single-threaded non-blocking event loop*. Satu worker dapat menangani puluhan ribu koneksi TCP secara simultan dalam satu thread karena worker tidak pernah menunggu data selesai dikirim; worker hanya bereaksi ketika kernel memberitahukan bahwa paket data telah tiba di socket buffer.
 - **Korelasi dengan Hasil Praktikum**:  
-  Hal ini terbukti secara empiris pada file `error.log` Nginx (screenshot **[assets/bab-04/12.png](file:///c:/Users/Putra Yanuar Rasyid/Downloads/devsecops-kuliah/3126640058%20-%20Putra%20Yanuar%20Rasyid/assets/bab-04/12.png)**), di mana tercatat baris:
+  Hal ini terbukti secara empiris pada file `error.log` Nginx (screenshot **[assets/bab-04/12.png](assets/12.png)**), di mana tercatat baris:
   ```text
   [notice] 1#1: using the "epoll" event method
   [notice] 1#1: start worker process 20

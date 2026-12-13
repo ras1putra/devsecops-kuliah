@@ -22,7 +22,7 @@ cd ~/docker-lab/bab-8
 touch reports/.gitkeep
 ```
 
-![Langkah 1 - Membuat Folder Praktikum Bab 8](assets/bab-08/1.png)
+![Langkah 1 - Membuat Folder Praktikum Bab 8](assets/1.png)
 
 **Analisis:** Membuat struktur direktori utama `bab-8` beserta sub-folder `app`, `secrets`, `registry/certs`, `registry/auth`, `scripts`, dan `reports` serta membuat berkas placeholder `reports/.gitkeep`.
 
@@ -43,9 +43,9 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-![Langkah 2a - Berkas .env.example](assets/bab-08/2.png)
+![Langkah 2a - Berkas .env.example](assets/2.png)
 
-![Langkah 2b - Menyalin dan Mengunci Izin .env](assets/bab-08/3.png)
+![Langkah 2b - Menyalin dan Mengunci Izin .env](assets/3.png)
 
 **Analisis:** Menyusun parameter nama image (`pens-web:1.0`), alamat registry (`localhost:5000`), serta kredensial akun publisher pada `.env.example`, kemudian menyalinnya ke `.env` dan mengunci izin file menjadi `chmod 600`.
 
@@ -81,9 +81,9 @@ compose.yaml
 **/*.tar
 ```
 
-![Langkah 3a - Berkas .gitignore](assets/bab-08/4.png)
+![Langkah 3a - Berkas .gitignore](assets/4.png)
 
-![Langkah 3b - Berkas .dockerignore](assets/bab-08/5.png)
+![Langkah 3b - Berkas .dockerignore](assets/5.png)
 
 **Analisis:** Mengonfigurasi `.gitignore` agar file `.env`, secret aktif, sertifikat TLS, file `htpasswd`, arsip image (`.tar`), dan hasil laporan scan tidak masuk ke repositori Git. Sementara itu, `.dockerignore` mencegah file rahasia, skrip, dan laporan lokal ikut terkirim ke dalam Docker build context.
 
@@ -97,7 +97,7 @@ Flask==3.1.3
 gunicorn==26.1.0
 ```
 
-![Langkah 4 - Berkas app/requirements.txt](assets/bab-08/6.png)
+![Langkah 4 - Berkas app/requirements.txt](assets/6.png)
 
 ```python
 import os
@@ -649,9 +649,9 @@ python3 -m py_compile app/app.py
 docker compose config --quiet
 ```
 
-![Langkah 12a - Membangkitkan File Secret Aplikasi](assets/bab-08/8.png)
+![Langkah 12a - Membangkitkan File Secret Aplikasi](assets/8.png)
 
-![Langkah 12b - Validasi Sintaks Skrip, Python, dan Compose](assets/bab-08/9.png)
+![Langkah 12b - Validasi Sintaks Skrip, Python, dan Compose](assets/9.png)
 
 **Analisis:** Menghasilkan nilai secret acak 32 byte heksadesimal menggunakan `openssl rand -hex 32` ke dalam `secrets/app_secret.txt`, memberikan izin eksekusi pada seluruh skrip di direktori `scripts/`, serta memvalidasi sintaks Bash, kode Python, dan konfigurasi Docker Compose tanpa error.
 
@@ -668,11 +668,11 @@ sudo cp registry/certs/domain.crt /etc/docker/certs.d/localhost:5000/ca.crt
 sudo systemctl restart docker
 ```
 
-![Langkah 13a - Eksekusi generate-registry-assets.sh](assets/bab-08/10.png)
+![Langkah 13a - Eksekusi generate-registry-assets.sh](assets/10.png)
 
-![Langkah 13b - Verifikasi Subject,Masa Berlaku, dan SAN Sertifikat](assets/bab-08/11.png)
+![Langkah 13b - Verifikasi Subject,Masa Berlaku, dan SAN Sertifikat](assets/11.png)
 
-![Langkah 13c - Mendaftarkan CA Certificate ke Docker Daemon](assets/bab-08/12.png)
+![Langkah 13c - Mendaftarkan CA Certificate ke Docker Daemon](assets/12.png)
 
 **Analisis:** Menjalankan skrip `generate-registry-assets.sh` untuk membuat pasangan kunci RSA 3072-bit, sertifikat X.509 berlaku 365 hari dengan ekstensi *Subject Alternative Name* (`DNS:localhost, IP:127.0.0.1`), serta hash password `bcrypt` menggunakan container `httpd:2.4-alpine`. Sertifikat `domain.crt` kemudian disalin ke `/etc/docker/certs.d/localhost:5000/ca.crt` dan service Docker direstart agar daemon mempercayai CA lokal.
 
@@ -691,9 +691,9 @@ docker inspect "$(docker compose ps -q app)" --format '{{json .HostConfig}}' > r
 docker image inspect pens-web:1.0 --format '{{json .Config}}' > reports/app-image-config.json
 ```
 
-![Langkah 14a - Build dan Menjalankan Container App serta Registry](assets/bab-08/13.png)
+![Langkah 14a - Build dan Menjalankan Container App serta Registry](assets/13.png)
 
-![Langkah 14b - Pengujian verify-hardening.sh dan Ekspor Bukti Konfigurasi](assets/bab-08/14.png)
+![Langkah 14b - Pengujian verify-hardening.sh dan Ekspor Bukti Konfigurasi](assets/14.png)
 
 **Analisis:** Membangun image `pens-web:1.0` dan menjalankan service `app` serta `registry`. Respons endpoint `http://127.0.0.1:8088/` membuktikan aplikasi berjalan sebagai UID `10001` dan GID `10001` dengan status `secret_mounted: true`. Pada eksekusi awal `verify-hardening.sh`, pengujian mendeteksi proses UID `10001` di dalam container belum dapat membaca isi file secret karena permission `600` milik user host; hal ini diperbaiki dengan menyesuaikan izin baca file secret dan mengekspor bukti `HostConfig` serta `ImageConfig` ke direktori `reports/`.
 
@@ -702,17 +702,17 @@ docker image inspect pens-web:1.0 --format '{{json .Config}}' > reports/app-imag
 ### Menjalankan Pemindaian Trivy, Remediasi Kerentanan (Security Gate), dan Verifikasi SBOM
 Menjalankan `./scripts/scan-image.sh`, mengatasi kendala kapasitas `tmpfs` `/tmp` saat unduh database Trivy, melakukan remediasi kerentanan paket Debian dan `setuptools` pada `app/Dockerfile`, serta memindai ulang hingga lulus *Security Gate*.
 
-![Langkah 15a - Error No Space Left on Device pada tmpfs 64MB Saat Unduh DB Trivy](assets/bab-08/15.png)
+![Langkah 15a - Error No Space Left on Device pada tmpfs 64MB Saat Unduh DB Trivy](assets/15.png)
 
-![Langkah 15b - Menaikkan Kapasitas tmpfs Trivy Menjadi 512MB pada compose.yaml](assets/bab-08/16.png)
+![Langkah 15b - Menaikkan Kapasitas tmpfs Trivy Menjadi 512MB pada compose.yaml](assets/16.png)
 
-![Langkah 15c - Pemindaian Awal Trivy Menghasilkan Status BLOCKED](assets/bab-08/17.png)
+![Langkah 15c - Pemindaian Awal Trivy Menghasilkan Status BLOCKED](assets/17.png)
 
-![Langkah 15d - Ringkasan 7 Kerentanan Debian pada reports/trivy-gate.txt](assets/bab-08/18.png)
+![Langkah 15d - Ringkasan 7 Kerentanan Debian pada reports/trivy-gate.txt](assets/18.png)
 
-![Langkah 15e - Remediasi Kerentanan dengan apt-get upgrade dan Penghapusan setuptools pada Dockerfile](assets/bab-08/19.png)
+![Langkah 15e - Remediasi Kerentanan dengan apt-get upgrade dan Penghapusan setuptools pada Dockerfile](assets/19.png)
 
-![Langkah 15f - Pemindaian Ulang Lulus Security Gate PASS dan Verifikasi SHA256SUMS](assets/bab-08/20.png)
+![Langkah 15f - Pemindaian Ulang Lulus Security Gate PASS dan Verifikasi SHA256SUMS](assets/20.png)
 
 **Analisis:** Saat pertama kali mengunduh database vulnerability Trivy berukuran 136 MB, container `trivy` mengalami kegagalan `no space left on device` karena ukuran tmpfs `/tmp` semula hanya 64 MB; kapasitas tmpfs dinaikkan menjadi 512 MB pada `compose.yaml`. Selanjutnya, hasil pemindaian awal (`scan-image.sh`) menghasilkan status `[BLOCKED]` karena ditemukan 7 kerentanan paket Debian (`debian 13.7`) serta paket bawaan `setuptools` pada base image `python:3.11.16-slim`. Remediasi dilakukan pada `Dockerfile` dengan menambahkan perintah `apt-get update && apt-get upgrade -y` serta menghapus paket `setuptools` yang tidak diperlukan pada runtime. Setelah image dibangun ulang dan dipindai kembali, security gate dinyatakan lulus (`[PASS]`), berkas `reports/gate-status.txt` bernilai `PASS`, dan seluruh checksum `SHA256SUMS` terverifikasi `OK`.
 
@@ -726,7 +726,7 @@ curl --silent --output /dev/null --write-out 'HTTP %{http_code}\n' --cacert regi
 ./scripts/push-registry.sh
 ```
 
-![Langkah 16 - Verifikasi HTTP 401 Anonim dan Push/Pull Image ke Private Registry](assets/bab-08/21.png)
+![Langkah 16 - Verifikasi HTTP 401 Anonim dan Push/Pull Image ke Private Registry](assets/21.png)
 
 **Analisis:** Menyesuaikan izin baca berkas `htpasswd` dan `domain.key` agar dapat diakses oleh proses non-root di dalam container `registry`, lalu me-restart service `registry`. Pengujian akses tanpa kredensial ke `https://localhost:5000/v2/` terbukti ditolak dengan status `HTTP 401`. Selanjutnya, skrip `push-registry.sh` melakukan login, melakukan push dan pull image `localhost:5000/pens-web:1.0`, serta memverifikasi katalog repository, daftar tag, dan digest SHA256.
 
@@ -739,7 +739,7 @@ Memeriksa keberadaan path `/run/secrets/app_secret` dan `/secrets` pada containe
 docker run --rm --entrypoint sh pens-web:1.0 -c 'test ! -e /run/secrets/app_secret && test ! -d /secrets'
 ```
 
-![Langkah 17 - Verifikasi Secret Tidak Tertanam pada Layer Image](assets/bab-08/22.png)
+![Langkah 17 - Verifikasi Secret Tidak Tertanam pada Layer Image](assets/22.png)
 
 **Analisis:** Menjalankan container sementara dari image `pens-web:1.0` tanpa mount Compose untuk memeriksa keberadaan path `/run/secrets/app_secret` dan `/secrets`. Perintah berakhir sukses dengan exit code `0` yang membuktikan bahwa file secret hanya diinjeksi saat runtime dan tidak tertanam di dalam layer filesystem image.
 
@@ -761,7 +761,7 @@ docker compose --profile tools down --volumes --remove-orphans
 
 ### 1. Tambahkan negative test yang mencoba membuat lebih dari 100 proses dan analisis perilaku `pids_limit` tanpa membuat host tidak stabil.
 
-![Latihan Mandiri 1 - Pengujian pids_limit Menahan Pembuatan Proses Berlebih](assets/bab-08/lm1.png)
+![Latihan Mandiri 1 - Pengujian pids_limit Menahan Pembuatan Proses Berlebih](assets/lm1.png)
 
 **Analisis:** Pengujian dilakukan dengan menjalankan loop di dalam container `app` untuk membuat 115 background process (`sleep 30 &`) sementara container dibatasi `pids_limit: 100`. Karena proses utama Gunicorn beserta worker telah menggunakan beberapa slot PID, kernel Linux melalui cgroup `pids` controller langsung memblokir pembuatan proses baru dengan pesan error `sh: 101: Cannot fork`. Hal ini membuktikan `pids_limit` efektif menahan serangan *fork bomb* di dalam container agar tidak menghabiskan tabel proses pada host.
 
@@ -806,7 +806,7 @@ echo "================================================================="
 echo "[PASS] Pencatatan tag dan digest selesai."
 ```
 
-![Latihan Mandiri 4 - Perbandingan Image Tag vs Digest SHA256](assets/bab-08/lm3.png)
+![Latihan Mandiri 4 - Perbandingan Image Tag vs Digest SHA256](assets/lm3.png)
 
 **Analisis:** Berdasarkan eksekusi skrip `compare-image-digests.sh`, tercatat digest immutable untuk base image `python:3.11.16-slim` (`sha256:e41b13424a891a0330b75217593f810dc7832584ac65e36ab055f41a000b41e7`) dan image aplikasi `pens-web:1.0` (`sha256:e8428b7f9e1c01401495e6a4bb63fc56c3d3dc462275efa225e300f40c12a8706`). Tag image bersifat *mutable* (dapat ditimpa dan diarahkan ke build baru kapan saja), sedangkan digest SHA256 bersifat *immutable* (mengidentifikasi isi manifest image secara kriptografis sehingga menjamin konsistensi artefak yang di-deploy).
 

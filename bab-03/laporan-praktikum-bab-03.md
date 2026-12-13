@@ -52,7 +52,7 @@ docker exec server-a ping -c 3 server-b
 docker rm -f server-a server-b
 ```
 
-![Pengujian ping pada user-defined bridge network antar container server-a dan server-b](assets/bab-03/1.png)
+![Pengujian ping pada user-defined bridge network antar container server-a dan server-b](assets/1.png)
 
 Container `server-a` berhasil me-resolve nama `server-b` ke alamat IP `172.20.0.3` secara otomatis melalui embedded DNS resolver Docker dan menerima 3 paket ICMP dengan 0% packet loss. Setelah pengujian berhasil, kedua container dibersihkan.
 
@@ -74,7 +74,7 @@ docker run --rm -v data-vol:/source:ro -v $(pwd):/backup alpine:3.20 \
 ls -lh data-vol-backup.tar.gz
 ```
 
-![Verifikasi persistensi volume data-vol dan pembuatan arsip backup](assets/bab-03/2.png)
+![Verifikasi persistensi volume data-vol dan pembuatan arsip backup](assets/2.png)
 
 File log mencatat 8 baris timestamp UTC secara berurutan. Meskipun container `writer` telah musnah, seluruh data log tetap tersimpan utuh di volume `data-vol`. File backup `data-vol-backup.tar.gz` berhasil dihasilkan di host dengan ukuran 183 byte.
 
@@ -92,7 +92,7 @@ cd ~/docker-lab/bab-3
 mkdir -p app html
 ```
 
-![Pembuatan folder app dan html](assets/bab-03/3.png)
+![Pembuatan folder app dan html](assets/3.png)
 
 Membuat konfigurasi deklaratif `compose.yaml` yang mengatur segmentasi network (`frontend` dan `backend`), bind mount, named volume `pg-data`, serta healthcheck PostgreSQL:
 ```bash
@@ -153,7 +153,7 @@ networks:
 EOF
 ```
 
-![Pembuatan file compose.yaml](assets/bab-03/4.png)
+![Pembuatan file compose.yaml](assets/4.png)
 
 Mendefinisikan dependensi Python pada `app/requirements.txt`:
 ```bash
@@ -164,7 +164,7 @@ gunicorn==23.0.0
 EOF
 ```
 
-![Pembuatan requirements.txt](assets/bab-03/5.png)
+![Pembuatan requirements.txt](assets/5.png)
 
 Menulis source code backend Flask pada `app/app.py` yang menyediakan endpoint `/` (query versi DB) dan `/health`:
 ```bash
@@ -218,7 +218,7 @@ def health():
 EOF
 ```
 
-![Pembuatan app/app.py](assets/bab-03/6.png)
+![Pembuatan app/app.py](assets/6.png)
 
 Menulis `app/Dockerfile` dengan penerapan least privilege menggunakan non-root user `appuser` (UID 10001):
 ```bash
@@ -241,7 +241,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "app:app"]
 EOF
 ```
 
-![Pembuatan app/Dockerfile](assets/bab-03/7.png)
+![Pembuatan app/Dockerfile](assets/7.png)
 
 Menulis konfigurasi reverse proxy `nginx.conf`:
 ```bash
@@ -274,7 +274,7 @@ server {
 EOF
 ```
 
-![Pembuatan nginx.conf](assets/bab-03/8.png)
+![Pembuatan nginx.conf](assets/8.png)
 
 Menulis file HTML statis awal pada `html/index.html`:
 ```bash
@@ -293,7 +293,7 @@ cat << 'EOF' > html/index.html
 EOF
 ```
 
-![Pembuatan html/index.html](assets/bab-03/9.png)
+![Pembuatan html/index.html](assets/9.png)
 
 ---
 
@@ -304,21 +304,21 @@ Memvalidasi konfigurasi Compose untuk memastikan tidak ada kesalahan indentasi a
 docker compose config
 ```
 
-![Validasi docker compose config](assets/bab-03/10.png)
+![Validasi docker compose config](assets/10.png)
 
 Membangun image backend dan menjalankan seluruh stack di background:
 ```bash
 docker compose up -d --build
 ```
 
-![Eksekusi docker compose up -d --build](assets/bab-03/11.png)
+![Eksekusi docker compose up -d --build](assets/11.png)
 
 Memeriksa status container dan healthcheck service PostgreSQL:
 ```bash
 docker compose ps
 ```
 
-![Pemeriksaan status container docker compose ps](assets/bab-03/12.png)
+![Pemeriksaan status container docker compose ps](assets/12.png)
 
 Ketiga service berhasil aktif:
 - `bab-3-db-1`: Status `Up (healthy)`, port `5432/tcp` terisolasi di internal network `backend`.
@@ -336,7 +336,7 @@ curl -i http://localhost:8080/health
 curl http://localhost:8080/static.html
 ```
 
-![Pengujian curl dan temuan error 404 pada static.html](assets/bab-03/13.png)
+![Pengujian curl dan temuan error 404 pada static.html](assets/13.png)
 
 Pada pengujian ini, endpoint `/` sukses menampilkan informasi database PostgreSQL 16.15, dan `/health` mengembalikan HTTP 200 `{"status":"healthy"}`. Namun, endpoint `/static.html` menghasilkan `404 Not Found` karena nama file di direktori host adalah `index.html`.
 
@@ -346,7 +346,7 @@ cp html/index.html html/static.html
 curl http://localhost:8080/static.html
 ```
 
-![Solusi dan pengujian sukses curl static.html](assets/bab-03/14.png)
+![Solusi dan pengujian sukses curl static.html](assets/14.png)
 
 Setelah perbaikan nama file, Nginx langsung menyajikan file HTML statis melalui bind mount tanpa perlu merestart container.
 

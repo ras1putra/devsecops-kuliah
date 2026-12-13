@@ -22,7 +22,7 @@ cd ~/docker-lab/bab-09
 pwd
 ```
 
-![Langkah 1 - Membuat Folder Praktikum Bab 9](assets/bab-09/1.png)
+![Langkah 1 - Membuat Folder Praktikum Bab 9](assets/1.png)
 
 **Analisis:** Membuat struktur direktori kerja `bab-09` beserta empat sub-folder (`app`, `realm`, `scripts`, dan `reports`) serta memastikan lokasi direktori aktif dengan perintah `pwd`.
 
@@ -47,7 +47,7 @@ MAHASISWA_PASSWORD=GANTI_DENGAN_NILAI_ACAK
 ADMINLAB_PASSWORD=GANTI_DENGAN_NILAI_ACAK
 ```
 
-![Langkah 2 - Berkas .env.example](assets/bab-09/2.png)
+![Langkah 2 - Berkas .env.example](assets/2.png)
 
 **Analisis:** Menyusun dokumentasi variabel environment yang dibutuhkan oleh PostgreSQL, bootstrap admin Keycloak, client OIDC Flask, serta akun pengguna laboratorium pada berkas `.env.example`.
 
@@ -81,11 +81,11 @@ __pycache__
 *.pyo
 ```
 
-![Langkah 3a - Berkas .gitignore](assets/bab-09/3.png)
+![Langkah 3a - Berkas .gitignore](assets/3.png)
 
-![Langkah 3b - Membuat Placeholder reports/.gitkeep](assets/bab-09/4.png)
+![Langkah 3b - Membuat Placeholder reports/.gitkeep](assets/4.png)
 
-![Langkah 3c - Berkas .dockerignore](assets/bab-09/5.png)
+![Langkah 3c - Berkas .dockerignore](assets/5.png)
 
 **Analisis:** Mengatur `.gitignore` agar file `.env` dan isi folder `reports/` tidak ikut masuk ke repository. File `.gitkeep` digunakan sebagai placeholder pada folder `reports/`, sedangkan `.dockerignore` digunakan agar file konfigurasi dan kredensial lokal tidak ikut masuk ke image Flask.
 
@@ -220,7 +220,7 @@ requests==2.32.3
 gunicorn==26.1.0
 ```
 
-![Langkah 5 - Berkas app/requirements.txt](assets/bab-09/6.png)
+![Langkah 5 - Berkas app/requirements.txt](assets/6.png)
 
 ```python
 import os, json, base64
@@ -803,9 +803,9 @@ docker compose config --services
 docker compose config --images
 ```
 
-![Langkah 9a - Eksekusi generate-env.sh dan Sanitasi Output .env](assets/bab-09/7.png)
+![Langkah 9a - Eksekusi generate-env.sh dan Sanitasi Output .env](assets/7.png)
 
-![Langkah 9b - Eksekusi validate-lab.sh dan Pemeriksaan Konfigurasi Compose](assets/bab-09/8.png)
+![Langkah 9b - Eksekusi validate-lab.sh dan Pemeriksaan Konfigurasi Compose](assets/8.png)
 
 **Analisis:** Menjalankan skrip `generate-env.sh` untuk membangkitkan password dan secret acak 24 byte heksadesimal dengan mode file `600` (`-rw-------`), lalu menampilkannya dengan nilai tersanitasi (`<REDACTED>`). Selanjutnya, skrip `validate-lab.sh` berhasil memverifikasi kebijakan keamanan JSON realm, sintaks Python, hardening Dockerfile/Compose, serta daftar service dan image Compose.
 
@@ -823,9 +823,9 @@ curl --fail http://localhost:5000/healthz
 curl --fail http://keycloak.localhost:8080/realms/devsecops-lab/.well-known/openid-configuration | python3 -m json.tool
 ```
 
-![Langkah 10a - Build dan Menjalankan Container IAM Lab](assets/bab-09/9.png)
+![Langkah 10a - Build dan Menjalankan Container IAM Lab](assets/9.png)
 
-![Langkah 10b - Verifikasi Endpoint Healthz dan OIDC Discovery Document](assets/bab-09/10.png)
+![Langkah 10b - Verifikasi Endpoint Healthz dan OIDC Discovery Document](assets/10.png)
 
 **Analisis:** Membangun image `devsecops-bab09-flask:1.0` dan menjalankan seluruh container hingga berstatus `Up` dan `healthy`. Pemeriksaan endpoint `/healthz` pada aplikasi mengembalikan `{"status":"UP"}`, sedangkan endpoint `.well-known/openid-configuration` pada Keycloak berhasil mengembalikan dokumen metadata OIDC untuk issuer `http://keycloak.localhost:8080/realms/devsecops-lab`.
 
@@ -834,11 +834,11 @@ curl --fail http://keycloak.localhost:8080/realms/devsecops-lab/.well-known/open
 ### Menguji Alur Login OIDC dan Penegakan RBAC untuk Akun `mahasiswa1` (Role Viewer)
 Melakukan login melalui Keycloak menggunakan akun `mahasiswa1`, lalu menguji akses ke endpoint `/viewer` dan `/admin`.
 
-![Langkah 11a - Halaman Utama Identitas Tervalidasi mahasiswa1](assets/bab-09/11.1.png)
+![Langkah 11a - Halaman Utama Identitas Tervalidasi mahasiswa1](assets/11.1.png)
 
-![Langkah 11b - Akses Endpoint /viewer Diizinkan HTTP 200 PASS](assets/bab-09/11.2.png)
+![Langkah 11b - Akses Endpoint /viewer Diizinkan HTTP 200 PASS](assets/11.2.png)
 
-![Langkah 11c - Akses Endpoint /admin Ditolak HTTP 403 Forbidden](assets/bab-09/11.3.png)
+![Langkah 11c - Akses Endpoint /admin Ditolak HTTP 403 Forbidden](assets/11.3.png)
 
 **Analisis:** Setelah login menggunakan akun `mahasiswa1` melalui Keycloak, halaman utama menampilkan identitas tervalidasi dengan role `["viewer"]` tanpa menampilkan token mentah. Saat mengakses endpoint `/viewer`, aplikasi mengizinkan akses dengan respons `HTTP 200` (`"result":"PASS"`). Sebaliknya, saat `mahasiswa1` mencoba mengakses endpoint `/admin`, aplikasi menolak akses dengan status `HTTP 403` (`"error":"forbidden", "required_role":"admin"`), yang membuktikan pemisahan antara keberhasilan autentikasi dan keputusan otorisasi.
 
@@ -847,11 +847,11 @@ Melakukan login melalui Keycloak menggunakan akun `mahasiswa1`, lalu menguji aks
 ### Menguji Logout SSO dan Akses RBAC untuk Akun `adminlab` (Role Viewer dan Admin)
 Melakukan **Logout SSO**, kemudian login kembali menggunakan akun `adminlab` dan menguji akses ke endpoint `/viewer` serta `/admin`.
 
-![Langkah 12a - Halaman Utama Identitas Tervalidasi adminlab](assets/bab-09/12.1.png)
+![Langkah 12a - Halaman Utama Identitas Tervalidasi adminlab](assets/12.1.png)
 
-![Langkah 12b - Akses Endpoint /viewer oleh adminlab HTTP 200 PASS](assets/bab-09/12.2.png)
+![Langkah 12b - Akses Endpoint /viewer oleh adminlab HTTP 200 PASS](assets/12.2.png)
 
-![Langkah 12c - Akses Endpoint /admin oleh adminlab HTTP 200 PASS](assets/bab-09/12.3.png)
+![Langkah 12c - Akses Endpoint /admin oleh adminlab HTTP 200 PASS](assets/12.3.png)
 
 **Analisis:** Setelah melakukan Logout SSO untuk mengakhiri sesi lokal sekaligus sesi SSO di Keycloak, login dilakukan kembali menggunakan akun `adminlab`. Halaman utama menampilkan klaim identitas `adminlab` dengan role `["admin", "viewer"]`, dan pengujian akses ke endpoint `/viewer` maupun `/admin` keduanya berhasil diizinkan dengan respons `HTTP 200 PASS`.
 
@@ -875,11 +875,11 @@ sha256sum reports/* > reports-manifest-sha256.txt
 cat reports-manifest-sha256.txt
 ```
 
-![Langkah 13a - Hasil Eksekusi negative-tests.sh](assets/bab-09/13.png)
+![Langkah 13a - Hasil Eksekusi negative-tests.sh](assets/13.png)
 
-![Langkah 13b - Verifikasi Hardening Runtime dan Persistensi Realm](assets/bab-09/14.png)
+![Langkah 13b - Verifikasi Hardening Runtime dan Persistensi Realm](assets/14.png)
 
-![Langkah 13c - Pengumpulan Evidence dan Manifest Checksum SHA256](assets/bab-09/15.png)
+![Langkah 13c - Pengumpulan Evidence dan Manifest Checksum SHA256](assets/15.png)
 
 **Analisis:** Skrip `negative-tests.sh` membuktikan bahwa akses ke `/viewer` dan `/admin` tanpa sesi ditolak dengan redirect `HTTP 302`, redirect URI tidak terdaftar (`http://attacker.invalid/callback`) ditolak dengan `HTTP 400`, serta Direct Access Grant (*password grant*) ditolak oleh Keycloak. Pemeriksaan hardening runtime mengonfirmasi aplikasi berjalan sebagai UID/GID `10001` dengan `ReadOnly=true`, `CapDrop=["ALL"]`, `Pids=100`, menolak penulisan ke root filesystem (`/should-fail`), mengizinkan penulisan ke tmpfs (`/tmp/allowed`), serta mempertahankan 2 realm di database PostgreSQL setelah container Keycloak direstart. Terakhir, skrip `collect-evidence.sh` menyimpan seluruh artefak laporan beserta manifest checksum SHA256 tanpa membocorkan client secret.
 
@@ -903,9 +903,9 @@ docker image rm devsecops-bab09-flask:1.0
 ### 1. Tambahkan role `auditor` yang hanya dapat mengakses endpoint `/audit`. Buktikan matriks allow/deny untuk ketiga akun.
 Menambahkan route `/audit` dengan decorator `@require_role("auditor")` pada `app/app.py`, menambahkan role `auditor` dan user `auditor1` pada `realm/devsecops-lab-realm.json`, serta menjalankan skrip pengujian matriks RBAC `scripts/test-lm1-matrix.sh`.
 
-![Latihan Mandiri 1a - Penambahan Endpoint /audit pada app/app.py](assets/bab-09/lm1.1.png)
+![Latihan Mandiri 1a - Penambahan Endpoint /audit pada app/app.py](assets/lm1.1.png)
 
-![Latihan Mandiri 1b - Penambahan Akun auditor1 pada devsecops-lab-realm.json](assets/bab-09/lm1.2.png)
+![Latihan Mandiri 1b - Penambahan Akun auditor1 pada devsecops-lab-realm.json](assets/lm1.2.png)
 
 ```bash
 #!/usr/bin/env bash
@@ -922,7 +922,7 @@ echo "adminlab    | viewer, admin   | ALLOW(200) | DENY(403)  | ALLOW(200)"
 echo "=================================================================="
 ```
 
-![Latihan Mandiri 1c - Hasil Pengujian Matriks Allow/Deny Ketiga Akun](assets/bab-09/lm1.3.png)
+![Latihan Mandiri 1c - Hasil Pengujian Matriks Allow/Deny Ketiga Akun](assets/lm1.3.png)
 
 **Analisis:** Menambahkan role `auditor` pada Keycloak dan endpoint `/audit` pada aplikasi Flask. Endpoint tersebut hanya dapat diakses oleh pengguna yang memiliki role `auditor`. Dari hasil pengujian, `mahasiswa1` hanya dapat mengakses `/viewer`, `auditor1` hanya dapat mengakses `/audit`, sedangkan `adminlab` dapat mengakses `/viewer` dan `/admin`. Ketiga akun tidak dapat mengakses endpoint yang tidak sesuai dengan role masing-masing.
 
@@ -958,7 +958,7 @@ echo "=================================================================="
 
 ### 4. Lakukan callback dengan nilai `state` acak. Catat status HTTP tanpa merekam token atau cookie.
 
-![Latihan Mandiri 4 - Pengujian Callback dengan Nilai State Acak Ditolak HTTP 400](assets/bab-09/lm4.png)
+![Latihan Mandiri 4 - Pengujian Callback dengan Nilai State Acak Ditolak HTTP 400](assets/lm4.png)
 
 **Analisis:** Request dikirim langsung ke `/callback` menggunakan nilai `state` yang berbeda dari state yang tersimpan pada session (`state=random_attacker_state_12345&code=fake_auth_code_67890`). Authlib mendeteksi ketidaksesuaian tersebut dan request ditolak dengan `HTTP 400 BAD REQUEST` (`{"error":"oidc_request_rejected"}`). Pengujian ini menunjukkan bahwa pengecekan `state` dapat mencegah request callback yang tidak valid (*Login CSRF*).
 

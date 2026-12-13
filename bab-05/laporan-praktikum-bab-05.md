@@ -49,7 +49,7 @@ mkdir -p ~/docker-lab/bab-5/{init,backup,pgadmin,scripts}
 cd ~/docker-lab/bab-5
 ```
 
-![Langkah 1 - Inisialisasi Direktori Proyek](assets/bab-05/1.png)
+![Langkah 1 - Inisialisasi Direktori Proyek](assets/1.png)
 
 **Analisis:** Direktori kerja terstruktur dibuat untuk memisahkan tanggung jawab file konfigurasi, data inisialisasi DDL, artefak dump backup, dan skrip otomasi.
 
@@ -71,7 +71,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-![Langkah 2 - Konfigurasi Environment dan Hak Akses](assets/bab-05/2.png)
+![Langkah 2 - Konfigurasi Environment dan Hak Akses](assets/2.png)
 
 **Analisis:** Isolasi variabel kredensial ke dalam file `.env` mencegah eksposur password pada manifest Compose, sementara penetapan hak akses `600` menjamin berkas hanya dapat dibaca dan ditulis oleh user pemilik (*owner-only*).
 
@@ -89,7 +89,7 @@ backup/*.log
 EOF
 ```
 
-![Langkah 3 - Konfigurasi Gitignore](assets/bab-05/3.png)
+![Langkah 3 - Konfigurasi Gitignore](assets/3.png)
 
 **Analisis:** Mengabaikan file `.env` dan ekstensi dump basis data mencegah kebocoran informasi rahasia dan artefak data sensitif ke remote repository Git.
 
@@ -149,7 +149,7 @@ networks:
     driver: bridge
 ```
 
-![Langkah 4 - Konfigurasi compose.yaml](assets/bab-05/4.png)
+![Langkah 4 - Konfigurasi compose.yaml](assets/4.png)
 
 **Analisis:** Manifest Compose mendefinisikan orkestrasi PostgreSQL dan pgAdmin dengan binding port loopback terisolasi (`127.0.0.1`), mekanisme healthcheck periodik `pg_isready`, serta dependensi startup berbasis kondisi `service_healthy`.
 
@@ -192,7 +192,7 @@ CREATE INDEX IF NOT EXISTS idx_students_name
 }
 ```
 
-![Langkah 5 - Schema SQL dan Servers JSON](assets/bab-05/5.png)
+![Langkah 5 - Schema SQL dan Servers JSON](assets/5.png)
 
 **Analisis:** Skrip SQL mendefinisikan integritas data dengan constraint primary key, unique NRP, dan index nama; sedangkan `servers.json` mendaftarkan koneksi database ke container pgAdmin menggunakan hostname internal `postgres-db`.
 
@@ -226,7 +226,7 @@ echo "[PASS] Backup: $dump_file"
 echo "[PASS] Checksum: $checksum_file"
 ```
 
-![Langkah 6 - Pembuatan Skrip Backup](assets/bab-05/6.png)
+![Langkah 6 - Pembuatan Skrip Backup](assets/6.png)
 
 **Analisis:** Skrip backup mengekstrak basis data dalam format custom binary (`pg_dump -Fc`), menonaktifkan ownership untuk portabilitas restorasi, dan mengunci integritas file melalui hash SHA256.
 
@@ -251,7 +251,7 @@ docker compose exec -T postgres-db psql --username "$POSTGRES_USER" --dbname "$r
 echo "[PASS] Restore berhasil ke database: $restore_database"
 ```
 
-![Langkah 7 - Pembuatan Skrip Restore Test](assets/bab-05/7.png)
+![Langkah 7 - Pembuatan Skrip Restore Test](assets/7.png)
 
 **Analisis:** Prosedur pengujian restorasi memverifikasi checksum, membuat target basis data isolasi baru, mengeksekusi `pg_restore`, dan mengevaluasi integritas jumlah baris tabel secara otomatis.
 
@@ -266,7 +266,7 @@ find . -maxdepth 3 -type f | sort
 docker compose config --services
 ```
 
-![Langkah 8 - Validasi Izin dan Layanan Compose](assets/bab-05/8.png)
+![Langkah 8 - Validasi Izin dan Layanan Compose](assets/8.png)
 
 **Analisis:** Seluruh file esensial terverifikasi lengkap pada pohon direktori dan kedua service (`postgres-db`, `pgadmin`) dinyatakan valid oleh Compose engine.
 
@@ -281,7 +281,7 @@ docker compose ps
 docker compose logs --tail 100
 ```
 
-![Langkah 9 - Deployment dan Healthcheck](assets/bab-05/9.png)
+![Langkah 9 - Deployment dan Healthcheck](assets/9.png)
 
 **Analisis:** Service `postgres-db` berhasil diinisialisasi pada port `127.0.0.1:5432`, mengeksekusi bootstrap cluster, dan mencapai status `Up (healthy)`.
 
@@ -300,7 +300,7 @@ docker compose exec -T postgres-db \
   -c "SELECT id, nrp, name, created_at FROM students ORDER BY id;"
 ```
 
-![Langkah 10 - Query Verifikasi Skema Awal](assets/bab-05/10.png)
+![Langkah 10 - Query Verifikasi Skema Awal](assets/10.png)
 
 **Analisis:** Perintah `\dt` mengonfirmasi tabel `students` berhasil dibuat oleh init script, dan query `SELECT` memvalidasi kehadiran 2 data awal mahasiswa (`Mahasiswa Satu` dan `Mahasiswa Dua`).
 
@@ -322,7 +322,7 @@ docker compose exec -T postgres-db \
   -c "SELECT nrp, name FROM students ORDER BY nrp;"
 ```
 
-![Langkah 11 - Uji Persistensi Volume](assets/bab-05/11.png)
+![Langkah 11 - Uji Persistensi Volume](assets/11.png)
 
 **Analisis:** Data ketiga (`Mahasiswa Tiga`) tetap utuh dan terbaca setelah container dihancurkan dan dibuat ulang, membuktikan data tersimpan persisten pada named volume `pg-data`.
 
@@ -344,7 +344,7 @@ docker compose exec -T postgres-db \
   -c "SELECT nrp, name FROM students ORDER BY nrp;"
 ```
 
-![Langkah 12 - Eksekusi Backup dan Restore Test](assets/bab-05/12.png)
+![Langkah 12 - Eksekusi Backup dan Restore Test](assets/12.png)
 
 **Analisis:** Backup menghasilkan berkas valid `labdb-*.dump` berukuran 3.4 KB dengan checksum status `OK`. Pemulihan ke database `labdb_restore_test` sukses merekonstruksi skema dan 3 data mahasiswa secara sempurna.
 
@@ -362,7 +362,7 @@ docker volume ls
 docker system df -v
 ```
 
-![Langkah 13 - Monitoring Operasional](assets/bab-05/13.png)
+![Langkah 13 - Monitoring Operasional](assets/13.png)
 
 **Analisis:** Probe `pg_isready` mengonfirmasi database menerima koneksi socket, engine berjalan di versi PostgreSQL 16.15 (Alpine Linux), dan volume `bab-5_pg-data` terdaftar aktif mengamankan data stateful.
 

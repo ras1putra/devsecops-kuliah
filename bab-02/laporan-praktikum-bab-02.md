@@ -43,7 +43,7 @@ Instalasi dilakukan menggunakan repository resmi Docker untuk Ubuntu. Langkah pe
 sudo apt update
 ```
 
-![sudo apt update](assets/bab-02/1.png)
+![sudo apt update](assets/1.png)
 
 Selanjutnya, paket prasyarat untuk koneksi HTTPS dan manajemen GPG key dipasang.
 
@@ -51,7 +51,7 @@ Selanjutnya, paket prasyarat untuk koneksi HTTPS dan manajemen GPG key dipasang.
 sudo apt install -y ca-certificates curl gnupg lsb-release
 ```
 
-![apt install prerequisites](assets/bab-02/2.png)
+![apt install prerequisites](assets/2.png)
 
 GPG key resmi Docker diunduh dan disimpan, lalu repository Docker ditambahkan ke daftar sumber paket sistem.
 
@@ -62,7 +62,7 @@ sudo chmod a+r /etc/apt/keyrings/docker.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 ```
 
-![setup GPG key dan docker.list](assets/bab-02/3.png)
+![setup GPG key dan docker.list](assets/3.png)
 
 Daftar paket diperbarui kembali untuk menyertakan repository Docker yang baru ditambahkan.
 
@@ -70,7 +70,7 @@ Daftar paket diperbarui kembali untuk menyertakan repository Docker yang baru di
 sudo apt update
 ```
 
-![apt update dengan repo Docker](assets/bab-02/4.png)
+![apt update dengan repo Docker](assets/4.png)
 
 Docker CE, CLI, containerd, dan plugin Compose dipasang sekaligus.
 
@@ -78,7 +78,7 @@ Docker CE, CLI, containerd, dan plugin Compose dipasang sekaligus.
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-![instalasi docker-ce dan komponen](assets/bab-02/5.png)
+![instalasi docker-ce dan komponen](assets/5.png)
 
 Pengguna ditambahkan ke grup `docker` agar dapat menjalankan perintah Docker tanpa `sudo`, kemudian versi Docker diverifikasi.
 
@@ -88,7 +88,7 @@ newgrp docker
 docker version
 ```
 
-![docker version Client & Server 29.8.1](assets/bab-02/6.png)
+![docker version Client & Server 29.8.1](assets/6.png)
 
 Pengujian instalasi dilakukan dengan menjalankan container `hello-world`.
 
@@ -96,7 +96,7 @@ Pengujian instalasi dilakukan dengan menjalankan container `hello-world`.
 docker run hello-world
 ```
 
-![docker run hello-world berhasil](assets/bab-02/7.png)
+![docker run hello-world berhasil](assets/7.png)
 
 ### 4.2 Menjalankan Container Nginx dan Ubuntu Interaktif
 
@@ -108,7 +108,7 @@ docker run -d --name web-public -p 8080:80 nginx:1.26
 docker ps
 ```
 
-![docker pull nginx, docker run, docker ps](assets/bab-02/8.png)
+![docker pull nginx, docker run, docker ps](assets/8.png)
 
 Log container diperiksa untuk memastikan Nginx berjalan, lalu respons HTTP diuji menggunakan `curl`.
 
@@ -117,7 +117,7 @@ docker logs --tail 20 web-public
 curl http://localhost:8080
 ```
 
-![docker logs dan curl localhost:8080](assets/bab-02/9.png)
+![docker logs dan curl localhost:8080](assets/9.png)
 
 Container Ubuntu 22.04 dijalankan secara interaktif untuk memeriksa informasi sistem operasi di dalam container.
 
@@ -127,7 +127,7 @@ cat /etc/os-release
 exit
 ```
 
-![docker run ubuntu interaktif, cat /etc/os-release](assets/bab-02/10.png)
+![docker run ubuntu interaktif, cat /etc/os-release](assets/10.png)
 
 Kedua container dibersihkan setelah pengujian selesai.
 
@@ -135,7 +135,7 @@ Kedua container dibersihkan setelah pengujian selesai.
 docker rm -f web-public ubuntu-test
 ```
 
-![docker rm -f web-public ubuntu-test](assets/bab-02/11.png)
+![docker rm -f web-public ubuntu-test](assets/11.png)
 
 ### 4.3 Membangun Image Custom dengan Dockerfile
 
@@ -156,7 +156,7 @@ CMD ["nginx", "-g", "daemon off;"]
 EOF
 ```
 
-![mkdir custom-web, cat index.html dan Dockerfile](assets/bab-02/12.png)
+![mkdir custom-web, cat index.html dan Dockerfile](assets/12.png)
 
 Image dibangun dari Dockerfile, container dijalankan di port 9090, dan hasilnya diverifikasi dengan `curl`.
 
@@ -166,7 +166,7 @@ docker run -d --name pens-app -p 9090:80 pens-web:1.0
 curl http://localhost:9090
 ```
 
-![docker build, docker run pens-app, curl localhost:9090](assets/bab-02/13.png)
+![docker build, docker run pens-app, curl localhost:9090](assets/13.png)
 
 ## 5. Hasil Pengujian
 

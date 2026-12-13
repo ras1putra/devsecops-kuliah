@@ -58,7 +58,7 @@ Pada lingkungan pengujian ini, direktori dibuat pada lokasi kerja berikut:
 ├── sbom/
 ```
 
-![Pembuatan direktori dan verifikasi ls](assets/bab-01/1.png)
+![Pembuatan direktori dan verifikasi ls](assets/1.png)
 
 ### 4.2 Mencatat Versi Perangkat
 
@@ -68,37 +68,37 @@ Perintah verifikasi:
 docker version
 ```
 
-![docker version not found](assets/bab-01/2.png)
+![docker version not found](assets/2.png)
 
 ```bash
 docker compose version
 ```
 
-![docker compose version not found](assets/bab-01/3.png)
+![docker compose version not found](assets/3.png)
 
 ```bash
 git --version
 ```
 
-![git version 2.53.0](assets/bab-01/4.png)
+![git version 2.53.0](assets/4.png)
 
 ```bash
 openssl version
 ```
 
-![OpenSSL 3.5.5](assets/bab-01/5.png)
+![OpenSSL 3.5.5](assets/5.png)
 
 ```bash
 curl --version
 ```
 
-![curl 8.18.0](assets/bab-01/6.png)
+![curl 8.18.0](assets/6.png)
 
 ```bash
 docker info --format '{{json .SecurityOptions}}'
 ```
 
-![docker info not found](assets/bab-01/7.png)
+![docker info not found](assets/7.png)
 
 ### 4.3 Verifikasi Direktori dan Permission
 
@@ -114,7 +114,7 @@ stat -c '%A %n' \
   ~/devsecops-lab/keys
 ```
 
-![find dan stat permission](assets/bab-01/8.png)
+![find dan stat permission](assets/8.png)
 
 ## 5. Hasil Pengujian
 
